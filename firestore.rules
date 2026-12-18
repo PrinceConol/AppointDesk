@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isStaff() {
+      return isSignedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email in [
+          "owner@yourdomain.com",
+          "staff@yourdomain.com"
+        ];
+    }
+
+    match /services/{serviceId} {
+      allow read: if isSignedIn();
+      allow write: if isStaff();
+    }
+
+    match /appointments/{slotId} {
+      allow read: if isSignedIn();
+
+      allow create: if isSignedIn()
+        && !exists(/databases/$(database)/documents/appointments/$(slotId))
+        && request.resource.data.customerUid == request.auth.uid
+        && request.resource.data.status == "booked";
+
+      allow update: if isStaff()
+        || (isSignedIn()
+          && resource.data.customerUid == request.auth.uid
+          && request.resource.data.status == "cancelled");
+
+      allow delete: if isStaff();
+    }
+  }
+}
