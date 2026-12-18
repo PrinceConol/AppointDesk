@@ -1,0 +1,33 @@
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --danger: #f87171;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 1.5rem;
+}
+.app { max-width: 720px; margin: 0 auto; display: grid; gap: 1rem; }
+.card { background: var(--panel); padding: 1rem; border-radius: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.5rem; margin-top: 0.75rem; }
+button, input, select {
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: var(--text);
+}
+button { cursor: pointer; background: var(--accent); color: #0f172a; font-weight: 600; border: none; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+.slot-booked { background: #334155; color: var(--muted); }
+.status { font-size: 0.9rem; color: var(--accent); }
+.error { color: var(--danger); }
