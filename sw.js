@@ -1,11 +1,11 @@
-const CACHE_NAME = "bookflow-shell-v1";
+const CACHE_NAME = "appointdesk-shell-v1";
 const SHELL_ASSETS = [
-  "/",
-  "/index.html",
-  "/css/styles.css",
-  "/manifest.webmanifest",
-  "/js/config.js",
-  "/js/app.js"
+  "./",
+  "./index.html",
+  "./styles.css",
+  "./manifest.webmanifest",
+  "./config.js",
+  "./app.js"
 ];
 
 self.addEventListener("install", (event) => {
