@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Appointment Booking System</title>
-  <link rel="manifest" href="/manifest.webmanifest" />
+  <title>AppointDesk</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#0f172a" />
-  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <main class="app">
     <section class="card row" style="justify-content: space-between;">
       <div>
-        <h1 style="margin: 0; font-size: 1.25rem;">Appointment Booking</h1>
+        <h1 style="margin: 0; font-size: 1.25rem;">AppointDesk</h1>
         <small id="authStatus" style="color: var(--muted);">Signed out</small>
       </div>
       <div class="row">
@@ -38,14 +38,14 @@
   </main>
 
   <script type="module">
-    import { APP_CONFIG } from "./js/config.js";
+    import { APP_CONFIG } from "./config.js";
     import {
       auth, signInGoogle, signOutUser, watchAppointmentsByDate, bookSlot
-    } from "./js/app.js";
+    } from "./app.js";
     import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
     const dateInput = document.getElementById("dateInput");
