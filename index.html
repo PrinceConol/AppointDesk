@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Appointment Booking System</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="card row" style="justify-content: space-between;">
+      <div>
+        <h1 style="margin: 0; font-size: 1.25rem;">Appointment Booking</h1>
+        <small id="authStatus" style="color: var(--muted);">Signed out</small>
+      </div>
+      <div class="row">
+        <button id="loginBtn" type="button">Sign in with Google</button>
+        <button id="logoutBtn" type="button" hidden>Sign out</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <label>Date <input id="dateInput" type="date" /></label>
+        <label>Service
+          <select id="serviceSelect">
+            <option value="consultation">Consultation (30m)</option>
+            <option value="fitting">Fitting (30m)</option>
+          </select>
+        </label>
+        <label>Your Name <input id="nameInput" type="text" placeholder="Full name" /></label>
+      </div>
+      <div id="slotsGrid" class="slots"></div>
+      <p id="feedback" class="status" role="status"></p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { APP_CONFIG } from "./js/config.js";
+    import {
+      auth, signInGoogle, signOutUser, watchAppointmentsByDate, bookSlot
+    } from "./js/app.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+
+    const dateInput = document.getElementById("dateInput");
+    const slotsGrid = document.getElementById("slotsGrid");
+    const feedback = document.getElementById("feedback");
+    const authStatus = document.getElementById("authStatus");
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const today = new Date().toISOString().slice(0, 10);
+    dateInput.value = today;
+
+    const times = ["09:00", "09:30", "10:00", "10:30", "11:00", "13:00", "13:30", "14:00", "15:00", "16:00"];
+    let currentBooked = new Set();
+    let unsub = null;
+
+    function renderSlots() {
+      slotsGrid.innerHTML = "";
+      times.forEach((time) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = time;
+        const taken = currentBooked.has(time);
+        btn.disabled = taken || !auth.currentUser;
+        if (taken) btn.classList.add("slot-booked");
+        btn.addEventListener("click", async () => {
+          feedback.className = "status";
+          feedback.textContent = `Booking ${time}...`;
+          try {
+            await bookSlot({
+              date: dateInput.value,
+              time,
+              serviceId: document.getElementById("serviceSelect").value,
+              customerName: document.getElementById("nameInput").value || auth.currentUser.displayName || "Guest"
+            });
+            feedback.textContent = `Booked ${dateInput.value} at ${time}.`;
+          } catch (err) {
+            feedback.className = "error";
+            feedback.textContent = err.message;
+          }
+        });
+        slotsGrid.appendChild(btn);
+      });
+    }
+
+    function subscribeDate() {
+      if (unsub) unsub();
+      unsub = watchAppointmentsByDate(dateInput.value, (items) => {
+        currentBooked = new Set(items.filter((i) => i.status !== "cancelled").map((i) => i.time));
+        renderSlots();
+      });
+    }
+
+    loginBtn.addEventListener("click", () => signInGoogle());
+    logoutBtn.addEventListener("click", () => signOutUser());
+    dateInput.addEventListener("change", subscribeDate);
+
+    onAuthStateChanged(auth, (user) => {
+      loginBtn.hidden = Boolean(user);
+      logoutBtn.hidden = !user;
+      authStatus.textContent = user
+        ? `${user.email}${APP_CONFIG.staffEmails.includes(user.email) ? " (Staff)" : ""}`
+        : "Signed out";
+      renderSlots();
+    });
+
+    subscribeDate();
+  </script>
+</body>
+</html>
